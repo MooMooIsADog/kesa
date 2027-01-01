@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+
+# Local captures and recordings
+/*.jpg
+/*.mp4
+/*.wav
+
+# Separate local game
+/src/rift/
+/rift*
+/*-rift.*
+/preview-saber.mjs
+/tests/rift*.mjs

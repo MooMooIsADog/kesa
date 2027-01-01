@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>暮樱町 · 袈裟斩</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}body{margin:0;color:#fff7e4;background:#191824;overflow:hidden;overscroll-behavior:none;font-family:"PingFang SC",sans-serif}
+canvas,#hud,#veil{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud,#veil{pointer-events:none}
+#hud{--pad:clamp(18px,3vw,58px);text-shadow:0 2px 5px #110b1ea6;background:linear-gradient(#1c0e2066,transparent 18%,transparent 73%,#0c0b1a9e),radial-gradient(ellipse at center,transparent 56%,#130e2191)}
+header,aside,footer,.keys,button,#counter,#tutorial{display:flex;align-items:center}
+header{position:absolute;top:var(--pad);left:var(--pad);gap:15px}
+.seal{background:#ac2c20;box-shadow:inset 0 0 0 2px #b13727,inset 0 0 0 3px #f4bc8c;color:#fff0cd;padding:5px 6px;line-height:1.1;font:700 15px/1.1 'Kaiti SC','STKaiti',serif;border-radius:3px;transform:rotate(-4deg)}
+h1{font:600 clamp(25px,2.38vw,48px)/1 "Songti SC","STSong",serif;letter-spacing:.16em;margin:0}
+aside{position:absolute;right:var(--pad);top:var(--pad);height:42px;gap:14px}
+#counter{gap:11px;font-size:14px;letter-spacing:.1em}
+#counter b{font:500 26px Georgia;color:#fff}
+#counter span{font:18px Georgia;color:#ffe3c3}
+.sep{width:1px;height:19px;background:#fff4;margin:0 6px}
+button{border:0;justify-content:center;background:none;cursor:pointer;color:inherit;pointer-events:auto;padding:6px;border-radius:50%}
+button:hover{background:#fff2}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#muted,#audio.off #on{display:none}#audio.off #muted{display:inline}
+footer{position:absolute;bottom:5.1%;left:50%;transform:translateX(-50%);gap:20px;font-size:clamp(12px,1.06vw,19px);letter-spacing:.09em;white-space:nowrap;transition:opacity .5s}
+.keys{gap:6px}kbd{display:inline-grid;place-items:center;width:1.85em;height:1.85em;font:500 .93em -apple-system,sans-serif;letter-spacing:0;border-radius:4px;background:#15121f57;border:1px solid #ffeacf9e}
+.keys span{margin-left:5px}#tutorial{gap:9px}#tutorial svg{width:30px;height:30px}
+#aim{position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%) rotate(45deg);background:#fff9ed;box-shadow:0 0 5px #170619}
+#aim.ready:before{content:'';position:absolute;inset:-5px;border:1px solid #fff2c3db;box-shadow:0 0 3px #66180f66}
+#readout{position:absolute;bottom:14%;left:50%;text-align:center;transform:translateX(-50%);transition:opacity .26s;opacity:0;font-size:14px}
+#result{font:600 23px "Songti SC",serif;letter-spacing:.18em;margin-bottom:6px}
+.meter{width:160px;height:3px;margin:10px auto;background:#fff4}
+#fill{background:linear-gradient(90deg,#ff9a61,#fff2c1);height:100%;transition:width .12s}
+#charge{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);text-align:center;font:600 21px "Songti SC",serif;letter-spacing:.13em;color:#ddffff;text-shadow:0 1px 5px #142738,0 0 10px #025671;opacity:0}
+#loaded{height:100%;background:#aeffff;box-shadow:0 0 16px #45eaff}
+#charge.full #loaded{box-shadow:0 0 9px #7bfeff,0 0 26px 2px #30e8ff}
+#charge.full{color:white}
+#burst{position:absolute;left:var(--pad);top:calc(var(--pad) + 56px);color:#ffe4af;font:600 14px "Songti SC",serif;letter-spacing:.12em;text-shadow:0 1px 4px #240d23,0 0 12px #48142c}
+#burst:before{content:"";position:absolute;inset:-12px -44px -14px -30px;z-index:-1;background:radial-gradient(ellipse,#1c0d20a6,transparent 73%)}
+#state{font:500 12px "PingFang SC",sans-serif;margin-left:12px;letter-spacing:.08em}
+#burst .meter{width:100%;min-width:119px;height:2px;margin:7px 0}
+#timer,#boost{height:100%;background:linear-gradient(90deg,#ff845b,#fff3bb);box-shadow:0 0 9px #ff8a41;transform-origin:left}
+#burst.cooling{color:#fff3e4}
+#second{display:none;margin-top:-5px}
+#charge.second #second{display:block}
+#charge.unleashed{font-size:26px;color:#fff2bc;text-shadow:0 1px 6px #411128,0 0 16px #f05c15}
+#charge.unleashed #boost{box-shadow:0 0 12px #ffe29d,0 0 26px #ff6e31}
+#readout{white-space:nowrap}
+#readout{min-width:235px;text-shadow:0 1px 4px #140c1d,0 0 12px #130c20}
+#readout:before,#charge:before{content:'';position:absolute;inset:-18px -52px;background:radial-gradient(ellipse,#15122096,transparent 72%);z-index:-1}
+#veil{background:radial-gradient(ellipse,transparent 35%,#fff7bb);opacity:0}
+#health{position:absolute;top:var(--pad);left:50%;width:min(340px,36vw);transform:translateX(-50%);opacity:0;transition:opacity .23s;text-shadow:0 2px 5px #150b19}
+#health:before{content:'';position:absolute;inset:-32px -80px;background:radial-gradient(ellipse,#190c1aca 0%,transparent 72%);z-index:-1}
+#health .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.08em}
+#bodyName{font:600 20px "Songti SC",serif;letter-spacing:.13em}
+#hp{font:16px Georgia;font-variant-numeric:tabular-nums}
+.track{position:relative;height:6px;background:#0e091bbb;box-shadow:0 0 0 1px #ffd5a864;margin:9px 0 7px;transform:skew(-24deg)}
+.track i{position:absolute;inset:0;transform-origin:left}
+#loss{background:#fff2cc}
+#life{background:linear-gradient(90deg,#bf4533,#ffb65d)}
+#health.blocked #life{background:#c0c5d7}
+#hitValue{color:#ffdda2;font-weight:600}
+@media(max-width:870px){#health{top:15%;width:270px}}
+#hint{position:absolute;top:14%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 20px;border-radius:5px;background:#211524a8;text-align:center;opacity:0;transition:opacity .35s;font-size:15px;letter-spacing:.1em}
+@media(max-width:900px){footer{gap:9px;letter-spacing:0;flex-wrap:wrap;justify-content:center;width:96%}footer .sep{display:none}aside{gap:4px}#counter{gap:4px;font-size:12px}#counter b{font-size:18px}#counter span{font-size:14px}header{gap:8px}h1{font-size:21px}.seal{font-size:12px}}
+#pauseMenu:not([hidden]){display:grid;position:fixed;inset:0;place-items:center;background:radial-gradient(ellipse,#1a12255c,#100d20bf);backdrop-filter:blur(5px)}
+#hud[inert]{visibility:hidden}
+#pausePanel{width:min(385px,92vw);text-align:center;padding:34px 20px 30px;background:linear-gradient(#2f1c2df2,#1a1525f5);border:1px solid #e8b78899;outline:1px solid #efbe8e45;outline-offset:-7px;box-shadow:0 18px 60px #140b2473}
+#pausePanel small{color:#ffcd9c;letter-spacing:.28em;font:600 15px "Songti SC",serif}
+#pausePanel h2{font:600 34px "Songti SC",serif;letter-spacing:.18em;margin:15px 0 8px}
+#pauseHint{font-size:14px;color:#efdbcc;margin:0 auto 22px;line-height:1.6}
+#resume{background:linear-gradient(120deg,#ffe0a8,#f2af76);color:#40202a;border-radius:4px;gap:12px;font:600 18px "Songti SC",serif;letter-spacing:.15em;padding:12px 23px;margin:auto}
+#resume:hover{filter:brightness(1.12)}
+#resume:focus-visible{outline:2px solid #ffe9be;outline-offset:4px}
+#resume kbd{font:12px system-ui;min-width:54px;color:#472630;background:transparent;border-color:#74322170}
+</style></head>
+<body>
+<canvas id="scene"></canvas>
+<div id="veil"></div>
+<div id="hud">
+<header><div class="seal">試<br>斬</div><h1>暮樱町</h1></header>
+<div id="burst">双重爆气<span id="state">可用</span><div class="meter"><div id="timer"></div></div></div>
+<aside>
+<div id="counter">草靶 <b id="score">00</b><span>/</span><span id="total">08</span></div>
+<i class="sep"></i>
+<button id="audio" title="音效 M" aria-label="切换音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="screen" title="全屏 F" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</aside>
+<div id="health">
+ <div class="row"><strong id="bodyName"></strong><span id="hp"></span></div>
+ <div class="track"><i id="loss"></i><i id="life"></i></div>
+ <div class="row"><span id="required"></span><span id="hitValue"></span></div>
+</div>
+<div id="hint"></div><div id="aim"></div>
+<div id="charge"><span id="multiplier"></span><div class="meter"><div id="loaded"></div></div><div class="meter" id="second"><div id="boost"></div></div></div>
+<div id="readout"><div id="result"></div><div class="meter"><div id="fill"></div></div><div id="power"></div></div>
+<footer>
+<div class="keys"><kbd>W</kbd><kbd>S</kbd><span>进退</span></div>
+<div class="keys"><kbd>A</kbd><kbd>D</kbd><span>转向</span></div>
+<div class="keys"><kbd>↑</kbd><kbd>↓</kbd><span>俯仰</span></div>
+<i class="sep"></i>
+<div id="tutorial"><svg viewBox="0 0 32 32"><path d="M7 5h18q4 0 4 4v14q0 4-4 4H7q-4 0-4-4V9q0-4 4-4Z"/><path d="m11 11 10 10m-6 0h6v-6m-5-5 6 6"/></svg><span id="control">双指斜划 · 点击锁定鼠标</span></div>
+<div class="keys">按住蓄力 · 续按爆气</div>
+<i class="sep"></i><div class="keys"><kbd>R</kbd><span>重置</span></div>
+</footer>
+</div>
+<div id="pauseMenu" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" aria-describedby="pauseHint" hidden>
+ <section id="pausePanel">
+  <small>暮樱町 · 袈裟斩</small>
+  <h2 id="pauseTitle">已暂停</h2>
+  <p id="pauseHint" role="status"></p>
+  <button id="resume">继续游戏 <kbd>Space</kbd></button>
+ </section>
+</div>
+<script>/* GAME */</script>
+</body></html>
